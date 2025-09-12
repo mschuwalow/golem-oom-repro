@@ -7,21 +7,20 @@
 # For creating APIs see https://learn.golem.cloud/invoke/making-custom-apis
 
 components:
-  golem-qa:websearch:
+  golem-qa:transcription:
     template: ts
     env:
-      # Local ollama llm model to use
-      GOLEM_LLM_MODEL: hf.co/unsloth/gpt-oss-20b-GGUF:Q8_0
-      # Google api key to use: https://console.cloud.google.com/apis/credentials
-      GOOGLE_API_KEY: "changeme"
-      # Google search engine id: https://programmablesearchengine.google.com/controlpanel/create
-      GOOGLE_SEARCH_ENGINE_ID: "changeme"
+      OPENAI_API_KEY: CHANGEME
+    files:
+      - sourcePath: "../../samples"
+        targetPath: "/data/samples"
+        permissions: "read-only"
 
 # The following block contains commented-out dependencies for various Golem AI libraries.
 # For each area (such as LLM, Search, etc) only one of the providers can be commented out.
 # If no provider dependency is commented out, then using that AI API will be a runtime failure.
 dependencies:
-  golem-qa:websearch:
+  golem-qa:transcription:
     # LLM providers
     # ------------------------------------------------------------------------------------------------------------
     ## Anthropic
@@ -116,9 +115,9 @@ dependencies:
     # - type: wasm
     #   url: https://github.com/golemcloud/golem-ai/releases/download/v0.3.0-dev.3/golem_stt_google-dev.wasm
 
-    ## Whisper
-    # - type: wasm
-    #   url: https://github.com/golemcloud/golem-ai/releases/download/v0.3.0-dev.3/golem_stt_whisper-dev.wasm
+    # Whisper
+    - type: wasm
+      url: https://github.com/golemcloud/golem-ai/releases/download/v0.3.0-dev.3/golem_stt_whisper-dev.wasm
 
     # Video generation providers
     # ------------------------------------------------------------------------------------------------------------
@@ -155,24 +154,3 @@ dependencies:
     ## Tavily
     # - type: wasm
     #   url: https://github.com/golemcloud/golem-ai/releases/download/v0.3.0-dev.3/golem_web_search_tavily-dev.wasm
-
-httpApi:
-  definitions:
-    research-api:
-      version: '1'
-      routes:
-      - method: GET
-        path: /v1/research?{topic}
-        binding:
-          type: default
-          componentName: golem-qa:websearch
-          response: |
-            let agent = research-agent();
-            let result = agent.research(request.query.topic);
-            {status: 200, body: result, headers: {ContentType: "text/plain"}}
-
-  deployments:
-    local:
-    - host: localhost:9006
-      definitions:
-      - research-api
